@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mentions et cookies — Rade</title>
+<meta name="description" content="Mentions et politique de cookies du site démo Rade.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <h1 class="page-title">Mentions et cookies</h1>
+  <div class="legal">
+    <p><strong>Rade est une marque fictive.</strong> Ce site a été créé pour un cours d’analyse de données et de KPI destiné à des étudiants de Master. Aucun produit n’est vendu, aucun paiement n’est demandé et aucune commande n’est expédiée.</p>
+    <h2>Données saisies</h2>
+    <p>L’adresse e-mail de la liste d’attente, le prénom et la ville de la commande restent dans ton navigateur. Ils ne sont envoyés à aucun serveur et jamais transmis à Google Analytics.</p>
+    <h2 id="cookies">Cookies de mesure d’audience</h2>
+    <p>Si tu l’acceptes, le site utilise Google Analytics 4 pour mesurer les visites, les sources de trafic et le parcours d’achat de démonstration. Ces données servent uniquement aux exercices du cours. Sans ton accord, la balise Google n’est pas chargée et rien n’est mesuré.</p>
+    <p>Ton choix est conservé six mois, puis la question te sera reposée. Tu peux le modifier à tout moment.</p>
+    <p><button type="button" class="btn" id="change">Modifier mon choix</button></p>
+    <h2>Test A/B</h2>
+    <p>La page d’accueil affiche l’un de deux slogans, attribué au hasard à chaque visiteur et mémorisé dans son navigateur. C’est un exercice du cours.</p>
+  </div>
+</main>
+<script>document.getElementById("change").addEventListener("click", function(){ window.Rade.showBanner(); });</script>
+<footer id="site-footer"></footer>
+</body>
+</html>

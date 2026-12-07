@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le drop — Rade</title>
+<meta name="description" content="Les quatre pièces du Drop 01 de Rade et leur stock restant. Marque fictive.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <h1 class="page-title">Drop 01</h1>
+  <div class="wrap"><p id="intro" style="max-width:52ch;margin-bottom:2rem;font-size:1.125rem"></p></div>
+  <div class="wrap"><div class="pieces" id="list"></div></div>
+</main>
+<script>
+(function(){
+  var R = window.Rade, C = R.C, teasing = R.phase() === "teasing";
+  document.getElementById("intro").textContent = teasing
+    ? "Les pièces sont visibles, mais la vente ouvre le jeudi 10 décembre à 18 h. Inscris-toi à la liste d’attente depuis l’accueil pour recevoir le lien en avance."
+    : "Le drop est ouvert. Le stock restant baisse au fil des commandes. Une pièce épuisée ne revient pas.";
+  var list = document.getElementById("list"), items = [];
+  C.PRODUCTS.forEach(function(p, i){
+    var left = R.remaining(p), out = left === 0;
+    var a = document.createElement("a"); a.className = "piece" + (out ? " soldout" : ""); a.href = "produit.html?id=" + p.id;
+    var status = teasing ? '<p class="locked">Disponible le 10 décembre à 18 h</p>'
+      : out ? '<p><span class="tag">Épuisé</span></p>'
+      : '<div class="stock"><span>' + left + ' sur ' + p.stock + ' restantes</span><div class="bar"><i style="width:' + Math.round(left/p.stock*100) + '%"></i></div></div>';
+    a.innerHTML = R.shape(p) + '<div class="piece-row"><h2 style="font-size:clamp(2rem,4vw,2.8rem)">'+p.name+'</h2><span class="price">'+R.eur(p.price)+'</span></div>' + status;
+    a.addEventListener("click", function(){ R.track("select_item", { item_list_id: "drop01", item_list_name: "Drop 01", items: [Object.assign(R.gaItem(p), { index: i })] }); });
+    list.appendChild(a);
+    items.push(Object.assign(R.gaItem(p), { index: i }));
+  });
+  R.track("view_item_list", { item_list_id: "drop01", item_list_name: "Drop 01", items: items });
+})();
+</script>
+<footer id="site-footer"></footer>
+</body>
+</html>

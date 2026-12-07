@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pièce — Rade</title>
+<meta name="description" content="Une pièce du Drop 01 de Rade. Marque fictive.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main id="pdp"></main>
+<script>
+(function(){
+  var R = window.Rade, id = R.qs.get("id"), p = R.product(id), root = document.getElementById("pdp");
+  if (!p) { root.innerHTML = '<h1 class="page-title">Pièce introuvable</h1><div class="empty"><p>Cette pièce n’existe pas ou plus.</p><a class="btn" href="boutique.html">Voir le drop</a></div>'; return; }
+  document.title = p.name + " — Rade";
+  var teasing = R.phase() === "teasing", left = R.remaining(p), out = !teasing && left === 0, size = p.sizes.length === 1 ? p.sizes[0] : null;
+  root.innerHTML =
+    '<div class="pdp"><div class="pdp-visual">' + R.shape(p) + '</div><div>' +
+      '<h1>' + p.name + '</h1>' +
+      '<p class="price" style="margin-top:.8rem;font-size:1.6rem">' + R.eur(p.price) + '</p>' +
+      '<p class="blurb">' + p.blurb + '</p>' +
+      (out ? '' : '<fieldset class="sizes" id="sizes"><legend>Taille</legend>' + p.sizes.map(function(s){ return '<button type="button" class="size" aria-pressed="' + (size === s) + '" data-size="' + s + '">' + s + '</button>'; }).join("") + '</fieldset>') +
+      '<div class="pdp-actions" id="actions"></div>' +
+    '</div></div>';
+  var actions = document.getElementById("actions");
+
+  function renderActions(){
+    if (teasing) {
+      actions.innerHTML = '<button class="btn btn-wide" disabled>Vente le 10 décembre à 18 h</button><p class="note">Inscris-toi à la liste d’attente depuis l’accueil pour recevoir le lien en avance.</p><a href="index.html">Rejoindre la liste d’attente</a>';
+    } else if (out) {
+      var asked = R.store.get("rade_restock_" + p.id, false);
+      actions.innerHTML = '<p><span class="tag">Épuisé</span></p>' + (asked
+        ? '<p class="done">C’est noté. On te prévient si un réassort a lieu.</p>'
+        : '<p class="note">Cette pièce est épuisée. Un réassort n’est pas garanti.</p><button class="btn btn-wide" id="restock">Me prévenir en cas de réassort</button>');
+      var b = document.getElementById("restock");
+      if (b) b.addEventListener("click", function(){ R.store.set("rade_restock_" + p.id, true); R.track("notify_restock", { item_id: p.id, item_name: p.name }); renderActions(); });
+    } else {
+      actions.innerHTML = '<p class="note">' + left + ' sur ' + p.stock + ' encore disponibles.</p>' +
+        '<button class="btn btn-wide" id="add"' + (size ? '' : ' disabled') + '>' + (size ? 'Ajouter au panier' : 'Choisis une taille') + '</button>';
+      document.getElementById("add").addEventListener("click", function(){
+        if (!size) return;
+        var c = R.cart(), line = c.filter(function(l){ return l.id === p.id && l.size === size; })[0];
+        if (line) line.qty++; else c.push({ id: p.id, size: size, qty: 1 });
+        R.saveCart(c);
+        R.track("add_to_cart", { currency: "EUR", value: p.price, items: [R.gaItem(p, size, 1)] });
+        R.toast(p.name + ", taille " + size + ", ajouté au panier.");
+      });
+    }
+  }
+  var sizes = document.getElementById("sizes");
+  if (sizes) sizes.addEventListener("click", function(e){
+    var s = e.target.getAttribute && e.target.getAttribute("data-size"); if (!s) return;
+    size = s;
+    sizes.querySelectorAll(".size").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-size") === s); });
+    R.track("select_size", { item_id: p.id, item_name: p.name, size: s });
+    renderActions();
+  });
+  renderActions();
+  R.track("view_item", { currency: "EUR", value: p.price, items: [R.gaItem(p)] , stock_status: teasing ? "a_venir" : out ? "epuise" : "disponible" });
+})();
+</script>
+<footer id="site-footer"></footer>
+</body>
+</html>

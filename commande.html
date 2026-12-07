@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commande — Rade</title>
+<meta name="description" content="Commande de démonstration Rade. Aucun paiement réel.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <h1 class="page-title">Commande</h1>
+  <div id="co"></div>
+</main>
+<script>
+(function(){
+  var R = window.Rade, root = document.getElementById("co"), c = R.cart();
+  function items(){ return R.cart().map(function(l){ return R.gaItem(R.product(l.id), l.size, l.qty); }); }
+  if (!c.length) { root.innerHTML = '<div class="empty"><p>Ton panier est vide.</p><a class="btn" href="boutique.html">Voir le drop</a></div>'; return; }
+  if (R.phase() === "teasing") { root.innerHTML = '<div class="empty"><p>La vente ouvre le jeudi 10 décembre à 18 h. Ton panier t’attend.</p><a class="btn" href="index.html">Retour à l’accueil</a></div>'; return; }
+  R.track("begin_checkout", { currency:"EUR", value:R.cartTotal(), items: items() });
+  root.innerHTML = '<div class="checkout"><form class="panel" id="f" novalidate>' +
+      '<p class="demo-warning"><strong>Commande de démonstration.</strong> Rade est une marque fictive : rien n’est payé, rien n’est expédié, et tes informations restent dans ton navigateur.</p>' +
+      '<label class="field">Prénom<input type="text" id="fn" autocomplete="given-name" required></label>' +
+      '<label class="field">Ville de livraison<input type="text" id="city" autocomplete="address-level2" placeholder="Marseille" required></label>' +
+      '<p class="form-error" id="err" aria-live="polite"></p>' +
+      '<button class="btn btn-wide" type="submit">Valider la commande de démonstration</button>' +
+    '</form><div class="panel recap"><h2 style="font-size:2rem">Récapitulatif</h2>' +
+      c.map(function(l){ var p = R.product(l.id); return '<p><span>' + l.qty + ' × ' + p.name + ' (' + l.size + ')</span><span>' + R.eur(p.price*l.qty) + '</span></p>'; }).join("") +
+      '<p class="total"><span>Total</span><span>' + R.eur(R.cartTotal()) + '</span></p></div></div>';
+  document.getElementById("f").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (!document.getElementById("fn").value.trim() || !document.getElementById("city").value.trim()) { document.getElementById("err").textContent = "Renseigne ton prénom et ta ville pour valider."; return; }
+    var id = "RADE-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2,6).toUpperCase();
+    var total = R.cartTotal(), its = items(), fn = document.getElementById("fn").value.trim();
+    R.track("purchase", { transaction_id: id, currency:"EUR", value: total, shipping: 0, tax: 0, items: its });
+    R.saveCart([]);
+    root.innerHTML = '<div class="confirm"><h2>Merci ' + fn.replace(/[<>&"]/g,"") + ', ta commande de démonstration est validée.</h2>' +
+      '<p>Numéro : <strong>' + id + '</strong>. Total : ' + R.eur(total) + '.</p>' +
+      '<p class="note">Rien n’a été payé et rien ne sera expédié : Rade est une marque fictive créée pour un cours d’analyse de données.</p>' +
+      '<a class="btn" href="index.html">Retour à l’accueil</a></div>';
+  });
+})();
+</script>
+<footer id="site-footer"></footer>
+</body>
+</html>

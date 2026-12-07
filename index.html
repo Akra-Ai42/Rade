@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rade — Drop 01</title>
+<meta name="description" content="Rade, streetwear né sur la rade de Marseille. Drop 01 : 300 pièces, ouverture le 10 décembre à 18 h. Marque fictive à but pédagogique.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <section class="hero">
+    <h1 class="wordmark">Rade</h1>
+    <div class="hero-grid">
+      <div>
+        <p class="drop-name">Drop 01, quatre pièces, 300 exemplaires</p>
+        <p class="slogan" id="slogan">Drop 01. 300 pièces. Pas une de plus.</p>
+        <div id="timer" style="margin-top:2rem"></div>
+      </div>
+      <div id="hero-action"></div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="t-pieces">
+    <h2 id="t-pieces">Les quatre pièces</h2>
+    <div class="pieces" id="pieces"></div>
+  </section>
+
+  <section class="block" aria-labelledby="t-drop">
+    <h2 id="t-drop">Comment se passe un drop</h2>
+    <ol class="steps">
+      <li><h3>On annonce</h3><p>La date tombe, la liste d’attente s’ouvre. Les inscrits reçoivent le lien dix minutes avant tout le monde.</p></li>
+      <li><h3>On ouvre</h3><p>Le 10 décembre à 18 h, la boutique s’ouvre avec 300 pièces au total. Le stock restant s’affiche en direct.</p></li>
+      <li><h3>On ferme</h3><p>Une pièce épuisée ne revient pas. Tu peux demander à être prévenu si un réassort a lieu.</p></li>
+    </ol>
+  </section>
+</main>
+<script>
+(function(){
+  var R = window.Rade, C = R.C;
+  document.getElementById("slogan").textContent = C.AB[R.variant];
+  var timer = document.getElementById("timer"), action = document.getElementById("hero-action");
+
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function renderTimer(){
+    if (R.phase() === "drop_ouvert") {
+      timer.innerHTML = '<p class="open-now">Le drop est ouvert.</p>';
+      return;
+    }
+    var ms = Math.max(0, R.DROP_AT - Date.now());
+    var d = Math.floor(ms/86400000), h = Math.floor(ms/3600000)%24, m = Math.floor(ms/60000)%60, s = Math.floor(ms/1000)%60;
+    timer.innerHTML = '<div class="countdown" role="timer" aria-label="Temps avant l’ouverture du drop">' +
+      '<div><b>'+pad(d)+'</b><span>jours</span></div><div><b>'+pad(h)+'</b><span>heures</span></div>' +
+      '<div><b>'+pad(m)+'</b><span>minutes</span></div><div><b>'+pad(s)+'</b><span>secondes</span></div></div>' +
+      '<p class="when">Ouverture le jeudi 10 décembre à 18 h, heure de Marseille.</p>';
+    if (ms === 0) location.reload();
+  }
+  renderTimer(); setInterval(renderTimer, 1000);
+
+  if (R.phase() === "teasing") {
+    var done = R.store.get("rade_waitlist", false);
+    action.innerHTML = done
+      ? '<div class="waitlist"><h2>Tu es sur la liste.</h2><p>Tu recevras le lien d’accès dix minutes avant l’ouverture. Rien d’autre.</p></div>'
+      : '<form class="waitlist" id="wl" novalidate>' +
+          '<h2>Accès anticipé</h2>' +
+          '<p>Inscris-toi pour recevoir le lien dix minutes avant tout le monde.</p>' +
+          '<label class="field" for="wl-email">Ton e-mail<input type="email" id="wl-email" autocomplete="email" placeholder="prenom@exemple.fr" required></label>' +
+          '<label class="check"><input type="checkbox" id="wl-ok"> J’accepte de recevoir un e-mail le jour du drop. Site démo : ton adresse n’est envoyée nulle part.</label>' +
+          '<p class="form-error" id="wl-err" aria-live="polite"></p>' +
+          '<button class="btn btn-wide" type="submit">Rejoindre la liste d’attente</button>' +
+        '</form>';
+    var f = document.getElementById("wl");
+    if (f) f.addEventListener("submit", function(e){
+      e.preventDefault();
+      var email = document.getElementById("wl-email").value.trim(), ok = document.getElementById("wl-ok").checked, err = document.getElementById("wl-err");
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = "Cette adresse e-mail n’est pas valide."; return; }
+      if (!ok) { err.textContent = "Coche la case pour confirmer ton inscription."; return; }
+      R.store.set("rade_waitlist", true);
+      // L’adresse e-mail n’est jamais envoyée à Google Analytics (donnée personnelle)
+      R.track("generate_lead", { lead_source: "liste_attente", currency: "EUR", value: 0 });
+      action.innerHTML = '<div class="waitlist"><h2>Tu es sur la liste.</h2><p>Tu recevras le lien d’accès dix minutes avant l’ouverture. Rien d’autre.</p></div>';
+    });
+  } else {
+    action.innerHTML = '<div class="waitlist"><h2>Les pièces partent vite.</h2><p>Le stock affiché baisse en direct. Une pièce épuisée ne revient pas.</p><a class="btn btn-wide" href="boutique.html">Voir le drop</a></div>';
+  }
+
+  var box = document.getElementById("pieces");
+  C.PRODUCTS.forEach(function(p){
+    var a = document.createElement("a"); a.className = "piece"; a.href = "produit.html?id=" + p.id;
+    a.innerHTML = R.shape(p) + '<div class="piece-row"><h3>'+p.name+'</h3><span class="price">'+R.eur(p.price)+'</span></div>';
+    box.appendChild(a);
+  });
+})();
+</script>
+<footer id="site-footer"></footer>
+</body>
+</html>

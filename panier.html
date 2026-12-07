@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panier — Rade</title>
+<meta name="description" content="Ton panier Rade. Marque fictive, aucun paiement réel.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+<header id="site-header"></header>
+<main>
+  <h1 class="page-title">Panier</h1>
+  <div id="cart"></div>
+</main>
+<script>
+(function(){
+  var R = window.Rade, root = document.getElementById("cart"), viewed = false;
+  function items(){ return R.cart().map(function(l){ return R.gaItem(R.product(l.id), l.size, l.qty); }); }
+  function render(){
+    var c = R.cart();
+    if (!c.length) { root.innerHTML = '<div class="empty"><p>Ton panier est vide.</p><a class="btn" href="boutique.html">Voir le drop</a></div>'; return; }
+    root.innerHTML = '<ul class="cart-lines">' + c.map(function(l, i){
+      var p = R.product(l.id);
+      return '<li class="line">' + R.shape(p) + '<div><h2>' + p.name + '</h2><p class="note">Taille ' + l.size + '</p>' +
+        '<div class="qty"><button type="button" data-dec="'+i+'" aria-label="Retirer un exemplaire">−</button><span aria-live="polite">' + l.qty + '</span><button type="button" data-inc="'+i+'" aria-label="Ajouter un exemplaire">+</button><button type="button" class="remove" data-del="'+i+'">Retirer</button></div></div>' +
+        '<p class="price">' + R.eur(p.price * l.qty) + '</p></li>';
+    }).join("") + '</ul>' +
+    '<div class="summary"><p class="total"><span>Total</span><span>' + R.eur(R.cartTotal()) + '</span></p>' +
+    '<p class="note">Livraison offerte. Site démo : aucune commande ne sera expédiée.</p>' +
+    '<a class="btn btn-wide" id="go" href="commande.html" style="max-width:420px">Passer commande</a></div>';
+  }
+  root.addEventListener("click", function(e){
+    var t = e.target, c = R.cart(), i;
+    if ((i = t.getAttribute("data-inc")) !== null) { c[i].qty++; R.saveCart(c); var p = R.product(c[i].id); R.track("add_to_cart", { currency:"EUR", value:p.price, items:[R.gaItem(p, c[i].size, 1)] }); render(); }
+    else if ((i = t.getAttribute("data-dec")) !== null || (i = t.getAttribute("data-del")) !== null) {
+      var all = t.hasAttribute("data-del"), l = c[i], p2 = R.product(l.id), q = all ? l.qty : 1;
+      if (all || l.qty === 1) c.splice(i, 1); else l.qty--;
+      R.saveCart(c); R.track("remove_from_cart", { currency:"EUR", value:p2.price*q, items:[R.gaItem(p2, l.size, q)] }); render();
+    }
+  });
+  render();
+  if (R.cart().length) R.track("view_cart", { currency:"EUR", value:R.cartTotal(), items: items() });
+})();
+</script>
+<footer id="site-footer"></footer>
+</body>
+</html>
