@@ -1,10 +1,10 @@
-﻿/* ============================================================
+/* ============================================================
    RADE â€” rÃ©glages du site dÃ©mo (marque fictive, usage pÃ©dagogique)
    Tout ce qui se rÃ¨gle est ici.
    ============================================================ */
 window.RADE_CONFIG = {
   // Identifiant de la propriÃ©tÃ© GA4 (Admin > Flux de donnÃ©es > Web)
-  GA4_ID: "G-1MH776QH9D",
+  GA4_ID: "G-XXXXXXXXXX",
 
   // Heure dâ€™ouverture du Drop 01 (heure de Paris, UTC+1 en dÃ©cembre)
   DROP_AT: "2026-12-10T18:00:00+01:00",
