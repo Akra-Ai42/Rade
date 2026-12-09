@@ -4,7 +4,7 @@
    ============================================================ */
 window.RADE_CONFIG = {
   // Identifiant de la propriÃ©tÃ© GA4 (Admin > Flux de donnÃ©es > Web)
-  GA4_ID: "G-XXXXXXXXXX",
+  GA4_ID: "G-876Z8548HQ",
 
   // Heure dâ€™ouverture du Drop 01 (heure de Paris, UTC+1 en dÃ©cembre)
   DROP_AT: "2026-12-10T18:00:00+01:00",
